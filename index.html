@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ANATHERM – Model 3D Sarung Tangan</title>
+<style>
+:root{--bg:#e8ece4;--panel:#f6f8f3;--ink:#1d2a1f;--muted:#5a6a5c;--line:#c5cfc0;--accent:#3d6b34;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181a;--panel:#1b2326;--ink:#e6ece4;--muted:#9aa9a0;--line:#2f3b3e;--accent:#8fc67f}}
+:root[data-theme="dark"]{--bg:#12181a;--panel:#1b2326;--ink:#e6ece4;--muted:#9aa9a0;--line:#2f3b3e;--accent:#8fc67f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{height:100%;display:flex;flex-direction:column}
+#stage{flex:1;min-height:300px;position:relative;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 38%,#2f4a39 0%,#14201a 52%,#080c0a 100%)}
+#stage:active{cursor:grabbing}
+#stage canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:14px;bottom:10px;font-size:.8rem;color:var(--muted);pointer-events:none}
+#tag{position:absolute;left:0;top:0;display:none;align-items:center;gap:8px;padding:6px 12px;border-radius:8px;background:var(--panel);color:var(--ink);border:1px solid var(--accent);font-size:.9rem;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+#tag::before{content:"";position:absolute;left:-24px;top:50%;width:24px;height:2px;background:var(--accent)}
+#tag.fl::before{left:auto;right:-24px}
+#dot{position:absolute;left:0;top:0;display:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--panel);pointer-events:none}
+aside{background:var(--panel);border-top:1px solid var(--line);padding:16px 18px;max-height:46%;overflow:auto}
+h1{font-size:1.25rem;margin:0 0 2px;letter-spacing:.01em}
+.sub{margin:0 0 12px;color:var(--muted);font-size:.9rem}
+label.sl{display:flex;align-items:center;gap:12px;font-size:.9rem;margin-bottom:12px}
+input[type=range]{flex:1;accent-color:var(--accent)}
+.layers{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.layers button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 11px;font:inherit;font-size:.88rem;cursor:pointer}
+.layers button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.layers button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sw{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);background-size:cover}
+#detail h2{font-size:1rem;margin:0}
+#detail p{margin:4px 0;font-size:.9rem;max-width:68ch}
+#detail .m{color:var(--muted)}
+.note{margin:10px 0 0;font-size:.8rem;color:var(--muted);max-width:68ch}
+@media (min-width:860px){main{flex-direction:row}aside{width:380px;max-height:none;border-top:0;border-left:1px solid var(--line)}}
+#hint{color:#9fb3a5}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
+#brand{position:absolute;left:0;right:0;top:6%;text-align:center;color:#fff;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity .9s,transform .9s;z-index:2}
+#brand.on{opacity:1;transform:none}
+#brand b{display:block;font-size:clamp(1.8rem,5vw,3.4rem);letter-spacing:.32em;font-weight:800;padding-left:.32em;background:linear-gradient(90deg,#8fc67f,#effbe4,#8fc67f);-webkit-background-clip:text;background-clip:text;color:transparent}
+#brand span{display:block;margin-top:4px;font-size:clamp(.75rem,1.6vw,1rem);letter-spacing:.14em;text-transform:uppercase;color:#d5e6cd}
+#brand i{display:block;margin-top:8px;font-style:normal;font-size:.78rem;letter-spacing:.12em;color:#93a99a}
+#tag,#dot{z-index:3}
+.auto{margin:0 0 12px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.auto:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#brand{transition:none}}
+#brand.sm{transform:scale(.62);transform-origin:50% 0;opacity:.92}
+#gauge{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:200px;z-index:2;pointer-events:none;color:#e6efe2;background:rgba(10,16,13,.55);border:1px solid rgba(143,198,127,.35);border-radius:14px;padding:12px 12px 10px;backdrop-filter:blur(4px)}
+#gauge h3{margin:0;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#9fd18d}
+#gauge small{display:block;color:#93a99a;font-size:.68rem;margin:2px 0 10px}
+.gw{position:relative;height:clamp(200px,32vh,300px);margin:16px 0 10px}
+.gb{position:absolute;left:4px;top:0;bottom:0;width:12px;border-radius:6px;background:linear-gradient(to top,#4aa36b 0%,#e8c04a 38%,#ff7a3c 66%,#d9322d 100%)}
+.gz{position:absolute;left:0;width:20px;bottom:20%;height:30%;border:2px solid #fff;border-radius:8px;box-shadow:0 0 14px rgba(143,198,127,.9),inset 0 0 8px rgba(255,255,255,.25)}
+.gp{position:absolute;left:-5px;width:30px;height:3px;background:#fff;box-shadow:0 0 8px #fff;bottom:0}
+.gk{list-style:none;margin:0;padding:0;position:absolute;left:32px;right:0;top:0;bottom:0}
+.gk li{position:absolute;left:0;transform:translateY(50%);font-size:.66rem;line-height:1.25;color:#cfe0c8}
+.gk li b{display:block;color:#fff;font-size:.74rem}
+.gk li.x{color:#8c7d78}.gk li.x b{color:#e08a7a}
+.gr{margin:4px 0 0;font-size:.7rem;color:#cfe0c8}.gr b{color:#fff}
+.gn{margin:6px 0 0;font-size:.64rem;color:#9bb0a1;line-height:1.35}
+@media (max-width:640px){#gauge{width:158px;right:8px;top:auto;bottom:34px;transform:none;padding:8px 10px}.gw{height:150px}.gn,#gauge small{display:none}}
+#cl{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#co{position:absolute;left:14px;top:24%;width:clamp(120px,24vw,250px);z-index:3;display:flex;flex-direction:column;gap:clamp(14px,5vh,44px);pointer-events:none}
+.cb{pointer-events:auto;cursor:pointer;color:#fff;opacity:0;transition:opacity .2s}
+.cb b{display:block;font-size:clamp(.72rem,1.4vw,.9rem);letter-spacing:.04em;text-transform:uppercase;line-height:1.15}
+.cb span{display:block;margin-top:3px;font-size:.72rem;line-height:1.3;color:#d5e6cd}
+@media(max-width:640px){.cb span{display:none}}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.k3{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.k3 h2{font-size:1rem;margin:0 0 4px}.k3 p{margin:4px 0;font-size:.85rem;max-width:68ch}
+#chip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;padding:5px 12px;border-radius:999px;background:rgba(10,16,13,.6);border:1px solid rgba(143,198,127,.4);color:#e6efe2;font-size:.78rem;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<div id="stage"><div id="hint">Seret untuk memutar. Klik lapisan untuk menyorot.</div><div id="dot"></div><div id="tag"></div><div id="brand"><b>ANATHERM</b><span>Sarung Tangan Pelindung Panas Berbasis Limbah Kulit Nanas</span><i>CNF · BIOCHAR · ASAM FITAT · ASAM TANAT</i></div><div id="gauge" aria-label="Patokan suhu sentuh"><h3>Patokan Suhu Sentuh</h3><small>EN 407 · kontak panas di tempat kerja</small>
+<div class="gw"><div class="gb"></div><div class="gz"></div><div class="gp" id="gp"></div><ul class="gk"><li style="bottom:20%"><b>100 °C</b>Tingkat 1</li><li style="bottom:50%"><b>250 °C</b>Tingkat 2</li><li class="x" style="bottom:70%"><b>Tingkat 3</b>di luar sasaran</li><li class="x" style="bottom:100%"><b>500 °C</b>Tingkat 4 · di luar sasaran</li></ul></div>
+<p class="gr">Suhu sentuh (ilustrasi): <b id="gv">0 °C</b></p><p class="gn">Konteks K3: kontak singkat dengan cetakan, benda kerja, atau komponen mesin panas di pengolahan logam, pengecoran, dan perlakuan panas. Sasaran desain ANATHERM tingkat 1–2 (100–250 °C), ditandai bingkai putih. Belum diuji.</p></div>
+<div id="chip">Perekat: longgar, menguntai (belum dipakai)</div>
+<svg id="cl" aria-hidden="true"></svg><div id="co"><div class="cb"><b>Lapisan Luar</b><span>Kain tahan abrasi dan sobek, misalnya berbasis aramid</span></div><div class="cb"><b>Komposit ANATHERM</b><span>Penghalang termal: CNF, biochar, asam fitat, asam tanat</span></div><div class="cb"><b>Membran Berpori</b><span>Melindungi CNF yang higroskopis dari keringat dan cairan luar</span></div><div class="cb"><b>Lapisan Dalam</b><span>Kain katun lembut, menjaga kenyamanan kulit</span></div></div></div>
+<aside>
+<h1>ANATHERM</h1>
+<p class="sub">Susunan lapisan sarung tangan: rancangan konseptual</p>
+<label class="sl">Renggangkan lapisan <input id="ex" type="range" min="0" max="100" value="0" aria-label="Renggangkan lapisan"></label>
+<label class="sl">Perekat (longgar ↔ kencang) <input id="st" type="range" min="0" max="100" value="0" aria-label="Kekencangan perekat"></label>
+<div class="row"><button id="bl" type="button" class="auto">Longgarkan (lepas)</button><button id="bk" type="button" class="auto">Kencangkan (pakai)</button></div>
+<p class="note" id="sst" style="margin:-4px 0 12px"></p>
+<button id="auto" type="button" class="auto"></button>
+<div class="layers" id="btns"></div>
+<div id="detail"></div>
+<div class="k3"><h2>Konteks K3</h2>
+<p>Sepanjang 2025 tercatat 319.382 kasus kecelakaan kerja di Indonesia (Kemnaker, 2026). Di industri pengolahan logam, pengecoran, dan perlakuan panas, tangan paling sering menyentuh cetakan, benda kerja, dan komponen mesin bersuhu tinggi.</p>
+<p>EN 407:2020 membagi kinerja kontak panas menjadi tingkat 1 sampai 4 (100 hingga 500 °C, waktu ambang minimal 15 detik). ANATHERM diarahkan ke tingkat 1–2 (100–250 °C) untuk kontak panas singkat, sebagai sasaran desain dan belum terbukti. Tidak dirancang untuk paparan api ekstrem yang lama.</p></div>
+<p class="note">Perekat pergelangan hanyalah ilustrasi untuk menggambarkan sarung tangan saat dipakai atau dilepas; naskah belum merinci sistem penutupnya. Bentuk disederhanakan untuk ilustrasi. Susunan, ketebalan, dan formulasi masih rancangan awal dan belum diuji.</p>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+function cv(fn){var c=document.createElement("canvas");c.width=c.height=256;var g=c.getContext("2d");fn(g);return c;}
+function R(a,b){return a+Math.random()*(b-a);}
+var draw={
+outer:function(g){g.fillStyle="#cf9b34";g.fillRect(0,0,256,256);
+for(var y=0;y<256;y+=4)for(var x=0;x<256;x+=4){var k=((x+y)/4)%8;g.fillStyle=k<4?"rgba(255,232,160,.38)":"rgba(95,55,0,.28)";g.fillRect(x,y,4,4);}
+g.strokeStyle="rgba(70,40,0,.18)";for(var i=0;i<256;i+=8){g.beginPath();g.moveTo(i,0);g.lineTo(i,256);g.stroke();}},
+comp:function(g){g.fillStyle="#27221f";g.fillRect(0,0,256,256);
+for(var i=0;i<260;i++){var x=R(0,256),y=R(0,256),r=R(1.5,6),gr=g.createRadialGradient(x,y,0,x,y,r);
+gr.addColorStop(0,"rgba(5,4,4,.95)");gr.addColorStop(.7,"rgba(10,8,8,.8)");gr.addColorStop(1,"rgba(120,108,96,.5)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+g.strokeStyle="rgba(225,214,190,.28)";g.lineWidth=1;for(i=0;i<46;i++){var a=R(0,256),b=R(0,256);g.beginPath();g.moveTo(a,b);g.bezierCurveTo(a+R(-40,40),b+R(-40,40),a+R(-60,60),b+R(-60,60),a+R(-70,70),b+R(-70,70));g.stroke();}
+g.strokeStyle="rgba(143,198,127,.35)";g.lineWidth=1.6;
+for(var r=0;r<7;r++)for(var c=0;c<7;c++){var cx=c*48+(r%2)*24,cy=r*41.6;g.beginPath();for(var k=0;k<6;k++){var an=Math.PI/3*k+Math.PI/6;g.lineTo(cx+28*Math.cos(an),cy+28*Math.sin(an));}g.closePath();g.stroke();}},
+vapor:function(g){var gr=g.createLinearGradient(0,0,256,256);gr.addColorStop(0,"#cfeaf2");gr.addColorStop(1,"#8fc3d3");g.fillStyle=gr;g.fillRect(0,0,256,256);
+g.fillStyle="rgba(30,80,100,.6)";for(var y=5;y<256;y+=10)for(var x=5+((y/10)%2)*5;x<256;x+=10){g.beginPath();g.arc(x,y,1.7,0,7);g.fill();}},
+inner:function(g){g.fillStyle="#d3d7d9";g.fillRect(0,0,256,256);g.lineCap="round";
+for(var y=0;y<256;y+=6)for(var x=0;x<256;x+=6){g.strokeStyle="rgba(70,78,86,.5)";g.lineWidth=1.6;g.beginPath();g.moveTo(x,y);g.lineTo(x+3,y+5);g.lineTo(x+6,y);g.stroke();
+g.strokeStyle="rgba(255,252,240,.7)";g.lineWidth=.8;g.beginPath();g.moveTo(x,y-1);g.lineTo(x+3,y+4);g.lineTo(x+6,y-1);g.stroke();}}
+};
+function twill(b,h,l){return function(g){g.fillStyle=b;g.fillRect(0,0,256,256);
+for(var y=0;y<256;y+=4)for(var x=0;x<256;x+=4){var k=((x+y)/4)%8;g.fillStyle=k<4?h:l;g.globalAlpha=.22;g.fillRect(x,y,4,4);g.globalAlpha=1;}}}
+draw.outerDk=twill("#24282c","#444b53","#050607");draw.outerAc=twill("#b9532a","#dd7c50","#5a2310");
+draw.outerOr=function(g){twill("#363b41","#58606a","#0e1114")(g);for(var y=6;y<256;y+=12)for(var x=6+((y/12)%2)*6;x<256;x+=12){g.fillStyle="rgba(0,0,0,.35)";g.beginPath();g.arc(x+.8,y+.8,2.6,0,7);g.fill();g.fillStyle="rgba(255,255,255,.12)";g.beginPath();g.arc(x,y,2.4,0,7);g.fill();}};
+draw.strap=function(g){g.fillStyle="#3a4046";g.fillRect(0,0,256,256);g.fillStyle="rgba(255,255,255,.10)";for(var y=0;y<256;y+=6)g.fillRect(0,y,256,2);g.fillStyle="rgba(0,0,0,.25)";for(y=3;y<256;y+=6)g.fillRect(0,y,256,1);};
+function mkm(d,fn){var c=cv(fn),tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;tx.encoding=THREE.sRGBEncoding;return new THREE.MeshStandardMaterial({map:tx,bumpMap:tx,bumpScale:d.bump,roughness:d.rough,transparent:true,opacity:d.o,side:THREE.DoubleSide});}
+function mkDecal(){var c=document.createElement("canvas");c.width=512;c.height=100;var g=c.getContext("2d");
+g.fillStyle="rgba(16,20,22,.95)";g.beginPath();g.moveTo(20,0);g.lineTo(492,0);g.quadraticCurveTo(512,0,512,20);g.lineTo(512,80);g.quadraticCurveTo(512,100,492,100);g.lineTo(20,100);g.quadraticCurveTo(0,100,0,80);g.lineTo(0,20);g.quadraticCurveTo(0,0,20,0);g.fill();
+g.fillStyle="#c4572b";g.fillRect(24,82,464,4);
+g.textAlign="center";var sz=70;if("letterSpacing" in g)g.letterSpacing="8px";
+do{g.font="800 "+sz+"px Helvetica,Arial,sans-serif";sz-=3;}while(g.measureText("ANATHERM").width>430&&sz>28);
+g.fillStyle="#fff";g.fillText("ANATHERM",260,64);
+var t=new THREE.CanvasTexture(c);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});}
+var L=[
+{n:"Lapisan Luar",m:"Kain tahan abrasi dan sobek, misalnya berbasis aramid",r:"Menahan gesekan dan benda tajam. Jenis kain dasar masih terbuka untuk dikaji.",d:draw.outerOr,rep:.34,t:.5,s:1.035,o:1,bump:2.2,rough:.8},
+{n:"Lapisan Komposit ANATHERM",m:"Komposit CNF + biochar kulit nanas + asam fitat (PA) + asam tanat (TA) pada substrat tekstil",r:"Lapisan penghalang termal. Jaringan CNF dan biochar berpori berpotensi memperlambat konduksi panas, sedangkan PA–TA mendorong terbentuknya lapisan arang yang menghambat pembakaran. Pola segi enam hanya ilustrasi segmentasi. Kinerjanya belum diuji (EN 407:2020).",d:draw.comp,rep:.16,t:.8,s:1,o:1,bump:3,rough:.9},
+{n:"Membran Berpori",m:"Membran tipis berpori",r:"Melindungi CNF yang higroskopis dari keringat dan cairan luar.",d:draw.vapor,rep:.5,t:.14,s:1,o:.72,bump:.4,rough:.2},
+{n:"Lapisan Dalam",m:"Kain katun lembut",r:"Menjaga kenyamanan kulit.",d:draw.inner,rep:.5,t:.45,s:.965,o:1,bump:1.6,rough:.95}
+];
+var stage=document.getElementById("stage");
+var ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));ren.outputEncoding=THREE.sRGBEncoding;
+stage.appendChild(ren.domElement);
+var scene=new THREE.Scene();
+var cam=new THREE.PerspectiveCamera(35,1,.1,100);cam.position.set(0,0,24);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6b6f66,.75));
+var key=new THREE.DirectionalLight(0xfff4e0,1);key.position.set(6,9,12);scene.add(key);
+var fill=new THREE.DirectionalLight(0xbcd6ff,.35);fill.position.set(-9,-2,6);scene.add(fill);
+var rim=new THREE.DirectionalLight(0xffffff,.55);rim.position.set(0,4,-10);scene.add(rim);
+
+var meshes=[];
+var pivot=new THREE.Group(),inner=new THREE.Group();
+inner.position.set(-.5,-.3,0);pivot.add(inner);scene.add(pivot);
+var sp=new THREE.SpotLight(0xffffff,.8,70,.55,.6);sp.position.set(0,18,6);scene.add(sp);
+var gl=new THREE.PointLight(0x8fc67f,.9,40);gl.position.set(0,-6,9);scene.add(gl);
+var std=new THREE.Group();pivot.add(std);
+var mt=new THREE.MeshStandardMaterial({color:0x1c2427,roughness:.25,metalness:.9}),acc=new THREE.MeshStandardMaterial({color:0x8fc67f,emissive:0x8fc67f,emissiveIntensity:1.2,roughness:.4});
+function part(g,m,y){var o=new THREE.Mesh(g,m);o.position.y=y;std.add(o);return o;}
+part(new THREE.CylinderGeometry(2.3,2.3,.28,40),mt,-5.85).scale.z=.42;
+part(new THREE.CylinderGeometry(.9,1.1,1.9,28),mt,-6.7);
+part(new THREE.CylinderGeometry(3.6,3.9,.35,56),mt,-7.8);
+part(new THREE.CylinderGeometry(4.5,4.8,.3,56),mt,-8.1);
+part(new THREE.TorusGeometry(3.62,.045,8,80),acc,-7.6).rotation.x=Math.PI/2;
+var sh=new THREE.Mesh(new THREE.PlaneGeometry(17,17),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv(function(g){var r=g.createRadialGradient(128,128,0,128,128,128);r.addColorStop(0,"rgba(0,0,0,.75)");r.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=r;g.fillRect(0,0,256,256);})),transparent:true,depthWrite:false}));
+sh.rotation.x=-Math.PI/2;sh.position.y=-8.28;scene.add(sh);
+var pn=90,pp=new Float32Array(pn*3);for(var q=0;q<pn;q++){pp[q*3]=R(-8,8);pp[q*3+1]=R(-8,7);pp[q*3+2]=R(-6,6);}
+var pg2=new THREE.BufferGeometry();pg2.setAttribute("position",new THREE.BufferAttribute(pp,3));
+scene.add(new THREE.Points(pg2,new THREE.PointsMaterial({color:0xcfe9bd,size:.12,transparent:true,opacity:.55,depthWrite:false})));
+var FS=[],TH=[],fc=0;
+function remap(geo,k){var p=geo.attributes.position,u=geo.attributes.uv;for(var n=0;n<p.count;n++)u.setXY(n,(p.getX(n)+p.getZ(n)*.8)*k,p.getY(n)*k);u.needsUpdate=true;}
+function rr(w,h,r){var s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+/* sarung tangan kanan utuh: telapak, empat jari beruas, ibu jari, dan manset */
+function glove(d,i,g){fc=0;var grp=new THREE.Group();
+function add(geo,par,mm){remap(geo,d.rep);var me=new THREE.Mesh(geo,mm||d.mat);me.userData.i=i;par.add(me);meshes.push(me);return me;}
+var pg=new THREE.ExtrudeGeometry(rr(4.4+2*g,3.6+2*g,.9),{depth:.5,bevelEnabled:true,bevelThickness:.45+g,bevelSize:.4,bevelSegments:6,curveSegments:10});
+pg.translate(0,0,-.25);add(pg,grp);
+function finger(x,y,rz,r,segs){var id=fc++,gp=new THREE.Group();gp.position.set(x,y,0);gp.rotation.z=rz;grp.add(gp);if(id===4)TH.push(gp);var cur=gp;
+segs.forEach(function(len,j){var rj=r*(1-.06*j)+g,sg=new THREE.Group();sg.rotation.x=j?.2:.08;cur.add(sg);FS.push({g:sg,b:sg.rotation.x,id:id,j:j});
+var c=add(new THREE.CylinderGeometry(rj*.95,rj,len,24,1),sg,d.mat2);c.position.y=len/2;c.scale.z=.85;
+var sp=add(new THREE.SphereGeometry(rj*.95,24,16),sg,d.mat2);sp.position.y=len;sp.scale.z=.85;
+var nx=new THREE.Group();nx.position.y=len;sg.add(nx);cur=nx;});}
+finger(-1.95,2,0,.5,[1,.75,.65]);finger(-.65,2,0,.56,[1.3,.95,.8]);finger(.65,2,0,.58,[1.45,1.05,.85]);finger(1.95,2,0,.56,[1.25,.95,.8]);
+var tb=add(new THREE.SphereGeometry(1+g,24,16),grp,d.mat2);tb.position.set(2.1,-.9,0);tb.scale.set(1,1.15,.72);
+finger(2.15,-1,-.85,.68,[1.5,1.15]);
+var ex2=i===3?.7:0,rb=2.8+ex2*.11+g;
+var cf=add(new THREE.CylinderGeometry(2.45+g,rb,3.2+ex2,44,1,true),grp,d.mat2);cf.position.y=-3.8-ex2/2;cf.scale.z=.42;
+var bd=add(new THREE.TorusGeometry(rb,.17+g,10,48),grp,d.mat3);bd.rotation.x=Math.PI/2;bd.position.y=-5.4-ex2;bd.scale.y=.42;grp.userData.cuff=[cf,bd];grp.userData.g=g;
+if(i===0){var sr=add(new THREE.CylinderGeometry(2.76+g,2.82+g,.95,44,1,true),grp,d.mat4);sr.position.y=-4.55;sr.scale.z=.42;
+var vt=add(new THREE.BoxGeometry(1.5,.98,.14),grp,d.mat2);vt.position.set(0,-4.55,1.2+g);
+var pl=add(new THREE.BoxGeometry(.34,.56,.16),grp,d.mat3);pl.position.set(.55,-4.55,1.27+g);var tg=new THREE.Group();tg.position.set(1.3,-4.55,1.4+g);grp.add(tg);var tl=add(new THREE.BoxGeometry(.6,2.2,.12),tg,d.mat3);tl.position.y=-1.1;var bk=add(new THREE.BoxGeometry(.9,.32,.2),tg,d.mat4);bk.position.y=-.05;grp.userData.st={sr:sr,vt:vt,pl:pl,tg:tg};}
+if(d.decal){var dc=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.51),d.decal);dc.position.set(0,-5.75,1.24);grp.add(dc);}
+return grp;}
+L.forEach(function(d,i){var c=cv(d.d),tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.anisotropy=8;tx.encoding=THREE.sRGBEncoding;d.url=c.toDataURL();
+d.mat=new THREE.MeshStandardMaterial({map:tx,bumpMap:tx,bumpScale:d.bump,roughness:d.rough,metalness:i===2?.15:0,transparent:true,opacity:d.o,side:THREE.DoubleSide});
+d.mats=[d.mat];if(i===0){d.mat2=mkm(d,draw.outerDk);d.mat3=mkm(d,draw.outerAc);d.mat4=mkm(d,draw.strap);d.mats.push(d.mat2,d.mat3,d.mat4);}if(i===3)d.decal=mkDecal();
+d.group=glove(d,i,[.08,.045,.022,0][i]);inner.add(d.group);d.cur=d.o;d.tgt=d.o;});
+
+var ex=0,exTgt=.7,sel=-1;
+var inp=document.getElementById("ex");inp.value=0;
+inp.addEventListener("input",function(){setAuto(false);exTgt=inp.value/100;});
+function place(){L.forEach(function(d,i){d.e=(d.e||0)+(ex-(d.e||0))*(.05+.025*i);d.group.position.z=((L.length-1-i)-(L.length-1)/2)*3.2*d.e;});}
+
+var btns=document.getElementById("btns"),det=document.getElementById("detail");
+function show(i){
+sel=(i===sel)?-1:i;
+L.forEach(function(d,k){d.tgt=(sel<0||sel===k)?d.o:.12;});
+Array.prototype.forEach.call(btns.children,function(b,k){b.setAttribute("aria-pressed",String(sel===k));});
+var d=sel<0?null:L[sel];
+det.innerHTML=d?"<h2>"+d.n+"</h2><p class=\"m\">"+d.m+"</p><p>"+d.r+"</p>":"<p class=\"m\">Pilih satu lapisan untuk melihat bahan dan fungsinya.</p>";}
+L.forEach(function(d,i){var b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");
+b.innerHTML="<span class=\"sw\" style=\"background-image:url("+d.url+")\"></span>"+d.n;
+b.addEventListener("click",function(){setAuto(false);show(i);});btns.appendChild(b);});
+show(-1);
+
+var rx=.1,ry=-.5,drag=false,px=0,py=0,moved=0;
+var calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+stage.addEventListener("pointerdown",function(e){lastDrag=performance.now();drag=true;px=e.clientX;py=e.clientY;moved=0;stage.setPointerCapture(e.pointerId);});
+stage.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+ry+=dx*.008;rx=Math.max(-1.2,Math.min(1.2,rx+dy*.008));});
+var ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+stage.addEventListener("pointerup",function(e){drag=false;
+if(moved<5){var r=ren.domElement.getBoundingClientRect();mv.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
+ray.setFromCamera(mv,cam);var h=ray.intersectObjects(meshes);if(h.length){setAuto(false);show(h[0].object.userData.i);}}});
+
+function size(){var w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;
+cam.position.z=w/h<.8?52:40;cam.position.y=-1;cam.lookAt(0,-1.3,0);cam.updateProjectionMatrix();}
+if(window.ResizeObserver){new ResizeObserver(size).observe(stage);}else{window.addEventListener("resize",size);}
+size();
+
+var tag=document.getElementById("tag"),dot=document.getElementById("dot"),tagSel=-2,v3=new THREE.Vector3();
+function updTag(){
+if(sel<0){tag.style.display=dot.style.display="none";tagSel=-2;return;}
+var d=L[sel];
+if(tagSel!==sel){tag.innerHTML="<span class=\"sw\" style=\"background-image:url("+d.url+")\"></span>"+d.n;tagSel=sel;}
+tag.style.display="flex";dot.style.display="block";
+pivot.updateMatrixWorld(true);
+var w=stage.clientWidth,h=stage.clientHeight,tw=tag.offsetWidth;
+function proj(lx){v3.set(lx,-4.6,0);d.group.localToWorld(v3);v3.project(cam);return [(v3.x+1)/2*w,(1-v3.y)/2*h];}
+var p=proj(2.9),flip=p[0]+tw+40>w;
+if(flip)p=proj(-2.9);
+tag.classList.toggle("fl",flip);
+tag.style.transform="translate("+(flip?p[0]-tw-24:p[0]+24)+"px,"+(p[1]-tag.offsetHeight/2)+"px)";
+dot.style.transform="translate("+(p[0]-4)+"px,"+(p[1]-4)+"px)";}
+var cl=document.getElementById("cl"),cbs=document.querySelectorAll(".cb"),NS="http://www.w3.org/2000/svg",lns=[];
+function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);cl.appendChild(e);return e;}
+for(var z=0;z<L.length;z++){lns.push([mk("line",{stroke:"#fff","stroke-width":2}),mk("circle",{r:3.5,fill:"#fff"}),mk("circle",{r:8,fill:"none",stroke:"#fff","stroke-width":1.5})]);
+(function(z){cbs[z].addEventListener("click",function(){setAuto(false);show(z);});})(z);}
+function updCl(){var sr=stage.getBoundingClientRect(),vis=sm(.2,.55,ex);pivot.updateMatrixWorld(true);
+for(var z=0;z<L.length;z++){var d=L[z],o=(sel===z)?1:0;cbs[z].style.opacity=o;
+v3.set(-1.2,.8,.7);d.group.localToWorld(v3);v3.project(cam);
+var r=cbs[z].getBoundingClientRect(),x1=r.right-sr.left+6,y1=r.top-sr.top+r.height/2,x2=(v3.x+1)/2*sr.width,y2=(1-v3.y)/2*sr.height,l=lns[z];
+l[0].setAttribute("x1",x1);l[0].setAttribute("y1",y1);l[0].setAttribute("x2",x2);l[0].setAttribute("y2",y2);
+l[1].setAttribute("cx",x2);l[1].setAttribute("cy",y2);l[2].setAttribute("cx",x2);l[2].setAttribute("cy",y2);
+l.forEach(function(e){e.style.opacity=o;});}}
+var gpE=document.getElementById("gp"),gvE=document.getElementById("gv"),chipE=document.getElementById("chip"),sk=1,skT=1,sIn=document.getElementById("st"),sSt=document.getElementById("sst"),sLast=-1;
+sIn.addEventListener("input",function(){setAuto(false);skT=1-sIn.value/100;});
+document.getElementById("bl").addEventListener("click",function(){setAuto(false);skT=1;});
+document.getElementById("bk").addEventListener("click",function(){setAuto(false);skT=0;});
+function applyStrap(){var f=.97+.17*sk;
+L.forEach(function(d){var u=d.group.userData,a=u.cuff[0],b=u.cuff[1];a.scale.x=f;a.scale.z=.42*f;b.scale.x=f;b.scale.y=.42*f;
+if(u.st){var s=u.st;s.sr.scale.x=f;s.sr.scale.z=.42*f;s.sr.position.y=-4.55-.3*sk;s.vt.position.z=(1.2+u.g)*f;s.pl.position.z=(1.27+u.g)*f;var T=performance.now();s.tg.position.set(1.3*f,-4.55-.3*sk,(1.4+u.g)*f);s.tg.rotation.z=-(1-sk)*1.5708+sk*.14*Math.sin(T/520);s.tg.rotation.x=sk*(.35+.18*Math.sin(T/760+1));s.tg.rotation.y=sk*.2*Math.sin(T/900);}});
+if(auto)sIn.value=Math.round((1-sk)*100);
+var k=sk>.7?0:sk<.15?1:2;if(k!==sLast){sLast=k;sSt.textContent=["Longgar: tali menguntai, kondisi sebelum dipakai atau saat dilepas.","Kencang: tali dikencangkan, kondisi dipakai bekerja.","Perekat sedang bergerak."][k];chipE.textContent="Perekat: "+["longgar, menguntai (belum dipakai)","kencang (dipakai)","bergerak"][k];}}
+var auto=!calm,lastDrag=-1e9,tS=performance.now(),dtP=tS,ph=-1,brand=document.getElementById("brand"),ab=document.getElementById("auto");
+function setAuto(v){auto=v;ab.textContent=v?"Jeda animasi":"Putar animasi otomatis";if(v){tS=performance.now();ph=-1;}}
+ab.addEventListener("click",function(){setAuto(!auto);});
+setAuto(auto);brand.classList.add("on");
+function sm(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);}
+function grip(t){var p=(((t%7600)+7600)%7600)/7600;return sm(.10,.24,p)-sm(.60,.86,p);}
+function pick(i){if(sel!==i)show(i);}function desel(){if(sel>=0)show(sel);}
+(function loop(){requestAnimationFrame(loop);
+var now=performance.now(),dt=Math.min(now-dtP,50);dtP=now;
+if(auto){var t=(now-tS)%15800,p=t<2600?0:t<4400?1:t<6800?2:t<9200?3:t<11600?4:t<14000?5:6;
+if(p!==ph){ph=p;
+if(p===0||p===6){desel();exTgt=0;}else if(p===1){desel();exTgt=.85;}else{pick(p-2);}
+brand.classList.toggle("sm",!(p===0||p===6));}
+inp.value=Math.round(ex*100);skT=(t<1800||t>14000)?1:0;
+if(now-lastDrag>2500)ry+=dt*(.00045+.00018*Math.sin(now/3100));}
+ex+=(exTgt-ex)*.08;place();sk+=(skT-sk)*.06;applyStrap();
+var amp=1-.65*Math.min(1,ex/.85);
+var LAG=[95,60,25,0,140],MXF=[1.08,1.04,1,.93,1];
+FS.forEach(function(o){var g=grip(now-LAG[o.id])*amp,tg=o.id===4?[.7,.95]:[1.35,1.6,1];o.g.rotation.x=o.b+(tg[o.j]*MXF[o.id]-o.b)*g+(1-g)*(.035+.045*o.j)*Math.sin(now/1300+o.id*1.1+o.j*.6)+.012*g*Math.sin(now/85+o.id);});
+var gt=grip(now)*amp,tt=grip(now-LAG[4])*amp,th=grip(now)*250;gpE.style.bottom=(th/5)+'%';gvE.textContent=Math.round(th)+' °C';TH.forEach(function(h){h.rotation.z=-.85+tt*1.35;h.rotation.x=tt*.5;});
+inner.rotation.x=-gt*.14;inner.rotation.y=Math.sin(now/2900)*.04+gt*.06;inner.rotation.z=Math.sin(now/2300)*.02;
+inner.position.y=-.3+Math.sin(now/1700)*.1+gt*.12;inner.position.z=gt*.4;
+L.forEach(function(d){d.cur+=(d.tgt-d.cur)*.15;d.mats.forEach(function(m){m.opacity=d.cur;m.depthWrite=d.cur>.95;});if(d.decal)d.decal.opacity=d.cur;});
+for(var q=0;q<pn;q++){pp[q*3+1]+=dt*.0006*(1+q%3);if(pp[q*3+1]>7)pp[q*3+1]=-8;}pg2.attributes.position.needsUpdate=true;
+acc.emissiveIntensity=1.1+Math.sin(now/600)*.4;
+pivot.rotation.set(rx+Math.sin(now/2600)*.035,ry,0);
+ren.render(scene,cam);updCl();})();
+})();
+</script>
+</body>
+</html>
